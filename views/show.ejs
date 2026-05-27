@@ -1,0 +1,157 @@
+<%- include("partials/header") %>
+
+<div class="container">
+
+  <a href="/posts" class="back-link">
+    Back to feed
+  </a>
+
+  <div class="card">
+
+    <div class="post-author post-author-large">
+      <a href="/u/<%= post.user.username %>" class="avatar avatar-medium">
+        <% if(post.user.profileImage){ %>
+          <img
+            src="/uploads/<%= post.user.profileImage %>"
+            alt="<%= post.user.username %> profile picture"
+          >
+        <% } else { %>
+          <span>
+            <%= post.user.username ? post.user.username.charAt(0).toUpperCase() : "U" %>
+          </span>
+        <% } %>
+      </a>
+
+      <h1>
+        <a href="/u/<%= post.user.username %>">
+          @<%= post.user.username %>
+        </a>
+      </h1>
+    </div>
+
+    <p>
+      <%= post.caption %>
+    </p>
+
+    <% if(post.image){ %>
+
+      <img
+        src="/uploads/<%= post.image %>"
+        class="post-image"
+      >
+
+    <% } %>
+
+    <p>
+      <span data-like-count="<%= post._id %>">
+        <%= post.likes.length %>
+      </span>
+      Likes
+      -
+      <%= (post.comments || []).length %>
+      Comments
+    </p>
+
+    <div class="post-actions">
+      <% if(userId){ %>
+        <form
+          action="/posts/<%= post._id %>/like"
+          method="POST"
+          class="like-form"
+          data-post-id="<%= post._id %>"
+        >
+          <button>
+            <%= userId && post.likes.some(id => id.equals(userId)) ? "Unlike" : "Like" %>
+          </button>
+        </form>
+      <% } %>
+
+      <% if(userId && canSave){ %>
+        <form
+          action="/posts/<%= post._id %>/save"
+          method="POST"
+          class="save-form"
+          data-post-id="<%= post._id %>"
+        >
+          <button class="secondary-button">
+            <%= isSaved ? "Unsave" : "Save" %>
+          </button>
+        </form>
+      <% } %>
+
+      <button
+        class="secondary-button share-button"
+        type="button"
+        data-share-path="/posts/<%= post._id %>"
+      >
+        Share Post
+      </button>
+    </div>
+
+  </div>
+
+  <div class="card comments-card">
+
+    <h2>Comments</h2>
+
+    <% if(userId){ %>
+      <form
+        action="/posts/<%= post._id %>/comments"
+        method="POST"
+        class="comment-form"
+      >
+        <label for="comment-<%= post._id %>">
+          Add a comment
+        </label>
+
+        <textarea
+          id="comment-<%= post._id %>"
+          name="text"
+          rows="3"
+          placeholder="Write your comment here"
+          required
+        ></textarea>
+
+        <button>
+          Comment
+        </button>
+      </form>
+    <% } else if(userId && !isProfilePublic){ %>
+      <p class="muted-note comment-note">
+        Comments unlock when you both follow each other.
+      </p>
+    <% } else if(!userId){ %>
+      <p class="muted-note comment-note">
+        Sign in to comment.
+      </p>
+    <% } %>
+
+    <% if((post.comments || []).length === 0){ %>
+      <p class="empty-message">
+        No comments yet.
+      </p>
+    <% } %>
+
+    <% (post.comments || []).forEach(comment => { %>
+      <div class="comment">
+        <h3>
+          <% if(comment.user){ %>
+            <a href="/u/<%= comment.user.username %>">
+              @<%= comment.user.username %>
+            </a>
+          <% } else { %>
+            Unknown user
+          <% } %>
+        </h3>
+
+        <p>
+          <%= comment.text %>
+        </p>
+      </div>
+    <% }) %>
+
+  </div>
+
+</div>
+
+<%- include("partials/footer") %>

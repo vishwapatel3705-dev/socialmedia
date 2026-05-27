@@ -1,0 +1,224 @@
+<%- include("partials/header") %>
+
+<%
+  const searchQuery = typeof query !== "undefined" ? query : "";
+  const searchUsers = typeof users !== "undefined" ? users : [];
+%>
+
+<div class="container">
+
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">
+        <%= searchQuery ? "Search results" : "Latest posts" %>
+      </p>
+      <h1>
+        <%= searchQuery ? `Profiles for "${searchQuery}"` : "Social Feed" %>
+      </h1>
+    </div>
+
+    <% if(!searchQuery){ %>
+      <a href="/new" class="button-link">
+        New Post
+      </a>
+    <% } %>
+  </div>
+
+  <% if(searchQuery){ %>
+
+    <div class="card">
+      <form action="/search" method="GET" class="search-form">
+        <input
+          type="search"
+          name="q"
+          value="<%= searchQuery %>"
+          placeholder="Search profiles"
+        >
+
+        <button>
+          Search
+        </button>
+      </form>
+    </div>
+
+    <% if(searchUsers.length === 0){ %>
+      <div class="card empty-state">
+        <h2>No public profiles found</h2>
+        <p>Try another username.</p>
+      </div>
+    <% } %>
+
+    <% searchUsers.forEach(user => { %>
+      <div class="card user-card">
+        <div class="user-summary">
+          <a href="/u/<%= user.username %>" class="avatar avatar-small">
+            <% if(user.profileImage){ %>
+              <img
+                src="/uploads/<%= user.profileImage %>"
+                alt="<%= user.username %> profile picture"
+              >
+            <% } else { %>
+              <span>
+                <%= user.username ? user.username.charAt(0).toUpperCase() : "U" %>
+              </span>
+            <% } %>
+          </a>
+
+        <div>
+          <h2>
+            <a href="/u/<%= user.username %>">
+              @<%= user.username %>
+            </a>
+          </h2>
+
+          <% if(user.bio){ %>
+            <p>
+              <%= user.bio %>
+            </p>
+          <% } %>
+        </div>
+        </div>
+
+        <a href="/u/<%= user.username %>" class="button-link">
+          View Profile
+        </a>
+      </div>
+    <% }) %>
+
+  <% } else { %>
+
+  <% if(posts.length === 0){ %>
+
+    <div class="card empty-state">
+      <h2>No posts yet</h2>
+      <p>Be the first person to share something.</p>
+      <a href="/new" class="button-link">
+        Create Post
+      </a>
+    </div>
+
+  <% } %>
+
+  <% posts.forEach(post => { %>
+
+    <div class="card">
+
+      <div class="post-author">
+        <a href="/u/<%= post.user.username %>" class="avatar avatar-small">
+          <% if(post.user.profileImage){ %>
+            <img
+              src="/uploads/<%= post.user.profileImage %>"
+              alt="<%= post.user.username %> profile picture"
+            >
+          <% } else { %>
+            <span>
+              <%= post.user.username ? post.user.username.charAt(0).toUpperCase() : "U" %>
+            </span>
+          <% } %>
+        </a>
+
+        <h3>
+          <a href="/u/<%= post.user.username %>">
+            @<%= post.user.username %>
+          </a>
+        </h3>
+      </div>
+
+      <p>
+        <%= post.caption %>
+      </p>
+
+      <% if(post.image){ %>
+
+        <img
+          src="/uploads/<%= post.image %>"
+          class="post-image"
+        >
+
+      <% } %>
+
+      <div class="post-actions">
+
+        <p>
+          <span data-like-count="<%= post._id %>">
+            <%= post.likes.length %>
+          </span>
+          Likes
+          -
+          <%= (post.comments || []).length %>
+          Comments
+        </p>
+
+        <form
+          action="/posts/<%= post._id %>/like"
+          method="POST"
+          class="like-form"
+          data-post-id="<%= post._id %>"
+        >
+
+          <button>
+            <%= userId && post.likes.some(id => id.equals(userId)) ? "Unlike" : "Like" %>
+          </button>
+
+        </form>
+
+        <% if(userId && post.canSave){ %>
+          <form
+            action="/posts/<%= post._id %>/save"
+            method="POST"
+            class="save-form"
+            data-post-id="<%= post._id %>"
+          >
+            <button class="secondary-button">
+              <%= post.isSaved ? "Unsave" : "Save" %>
+            </button>
+          </form>
+        <% } %>
+
+        <a href="/posts/<%= post._id %>">
+          View
+        </a>
+
+        <button
+          class="secondary-button share-button"
+          type="button"
+          data-share-path="/posts/<%= post._id %>"
+        >
+          Share
+        </button>
+
+      </div>
+
+      <% if(userId){ %>
+        <form
+          action="/posts/<%= post._id %>/comments"
+          method="POST"
+          class="comment-form inline-comment-form"
+        >
+          <label for="comment-<%= post._id %>">
+            Add a comment
+          </label>
+
+          <textarea
+            id="comment-<%= post._id %>"
+            name="text"
+            rows="2"
+            placeholder="Write your comment here"
+            required
+          ></textarea>
+
+          <button>
+            Comment
+          </button>
+        </form>
+      <% } %>
+
+    </div>
+
+  <% }) %>
+
+  <% } %>
+
+</div>
+
+<%- include("partials/footer") %>

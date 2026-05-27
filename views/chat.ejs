@@ -1,0 +1,49 @@
+<%- include("partials/header") %>
+
+<div class="container">
+
+  <a href="/chatbox" class="back-link">
+    Back to chat
+  </a>
+
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Chat</p>
+      <h1>@<%= otherUser.username %></h1>
+    </div>
+  </div>
+
+  <div class="card chat-box">
+    <% if(messages.length === 0){ %>
+      <p class="empty-message">
+        No messages yet.
+      </p>
+    <% } %>
+
+    <% messages.forEach(message => { %>
+      <div class="message <%= message.sender.equals(userId) ? "message-own" : "message-other" %>">
+        <p>
+          <%= message.text %>
+        </p>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="card">
+    <form action="/chatbox/<%= otherUser.username %>" method="POST" class="chat-form">
+      <textarea
+        name="text"
+        rows="3"
+        placeholder="Write a message"
+        required
+      ></textarea>
+
+      <button>
+        Send
+      </button>
+    </form>
+  </div>
+
+</div>
+
+<%- include("partials/footer") %>

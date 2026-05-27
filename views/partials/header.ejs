@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+  <title><%= pageTitle %></title>
+
+  <link
+    rel="stylesheet"
+    href="/css/style.css"
+  >
+
+</head>
+
+<body>
+
+<nav>
+
+  <div>
+
+    <a href="/" class="brand">
+      SocialMedia
+    </a>
+
+    <% if(userId){ %>
+
+      <a href="/posts">
+        Feed
+      </a>
+
+      <a href="/new">
+        Create
+      </a>
+
+      <a href="/chatbox">
+        Chat
+      </a>
+
+    <% } %>
+
+  </div>
+
+  <div>
+
+    <% if(userId){ %>
+
+      <form action="/search" method="GET" class="nav-search">
+        <input
+          type="search"
+          name="q"
+          placeholder="Search profiles"
+        >
+      </form>
+
+      <a href="/profile" class="nav-profile-link">
+        Profile
+      </a>
+
+    <% } else { %>
+
+      <a href="/signin">
+        Signin
+      </a>
+
+      <a href="/signup">
+        Signup
+      </a>
+
+    <% } %>
+
+  </div>
+
+</nav>

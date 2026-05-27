@@ -1,0 +1,51 @@
+<%- include("partials/header") %>
+
+<div class="container">
+
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Messages</p>
+      <h1>Chat</h1>
+    </div>
+  </div>
+
+  <% if(chatSummaries.length === 0){ %>
+    <div class="card empty-state">
+      <h2>No chats yet</h2>
+      <p>Public profiles appear here. Private chats appear after you both follow each other.</p>
+    </div>
+  <% } %>
+
+  <% chatSummaries.forEach(chat => { %>
+    <div class="card user-card">
+      <div>
+        <h2>
+          <a href="/u/<%= chat.user.username %>">
+            @<%= chat.user.username %>
+          </a>
+        </h2>
+
+        <% if(chat.latestMessage){ %>
+          <p>
+            <%= chat.latestMessage.text %>
+          </p>
+        <% } else if(chat.user.bio){ %>
+          <p>
+            <%= chat.user.bio %>
+          </p>
+        <% } else { %>
+          <p>
+            Start a conversation
+          </p>
+        <% } %>
+      </div>
+
+      <a href="/chatbox/<%= chat.user.username %>" class="button-link">
+        Open Chat
+      </a>
+    </div>
+  <% }) %>
+
+</div>
+
+<%- include("partials/footer") %>
